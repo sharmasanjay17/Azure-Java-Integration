@@ -1,4 +1,4 @@
-name: Build and deploy to Azure Container Apps
+name: Build and deploy to Azure Container Applications
 on:
   push:
     branches: [main]

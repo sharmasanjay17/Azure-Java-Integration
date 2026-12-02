@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loan Portfolio | Demo</title>
+<style>
+:root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#172033;background:#f4f6fa}
+*{box-sizing:border-box}body{margin:0}.top{background:#14243a;color:white;padding:22px max(24px,calc((100% - 1120px)/2));display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:18px;font-weight:700}.tag{font-size:12px;color:#c7d4e5}.wrap{max-width:1120px;margin:30px auto;padding:0 22px}
+h1{font-size:25px;margin:0 0 6px}.sub{color:#64748b;margin:0 0 24px;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:22px}.card{background:white;border:1px solid #e5eaf1;border-radius:12px;padding:18px;box-shadow:0 2px 7px #14243a08}
+.k{font-size:12px;color:#64748b}.v{font-size:25px;font-weight:700;margin-top:9px}.panel{background:white;border:1px solid #e5eaf1;border-radius:12px;padding:20px;box-shadow:0 2px 7px #14243a08}
+.panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}h2{font-size:17px;margin:0}
+button{border:0;background:#2458a6;color:white;padding:10px 14px;border-radius:7px;cursor:pointer;font-weight:600}button:hover{background:#174681}
+table{border-collapse:collapse;width:100%;font-size:13px}th{text-align:left;color:#64748b;font-weight:600;background:#f8fafc}th,td{padding:13px 10px;border-bottom:1px solid #edf0f5}td.amount{text-align:right;font-variant-numeric:tabular-nums}
+.pill{border-radius:20px;padding:5px 9px;font-size:11px;font-weight:700}.ACTIVE{background:#e4f6ed;color:#167448}.DELINQUENT{background:#fff0e8;color:#b45309}.PAID_OFF{background:#edf1f7;color:#536174}
+#message{color:#b45309;font-size:13px;margin-top:12px}.footer{font-size:12px;color:#94a3b8;margin:18px 2px}
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,1fr)}.tablewrap{overflow:auto}table{min-width:720px}}
+@media(max-width:440px){.cards{grid-template-columns:1fr 1fr}.v{font-size:20px}.wrap{margin:20px auto;padding:0 12px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">◈ Northstar Bank <span class="tag">| Lending</span></div><div class="tag">Portfolio Operations · Demo</div></header>
+<main class="wrap">
+<h1>Loan portfolio dashboard</h1><p class="sub">A small full-stack example: this page calls the Java REST API and displays live database results.</p>
+<section class="cards">
+ <div class="card"><div class="k">Total principal</div><div class="v" id="total">$—</div></div>
+ <div class="card"><div class="k">Loans in portfolio</div><div class="v" id="count">—</div></div>
+ <div class="card"><div class="k">Active loans</div><div class="v" id="active">—</div></div>
+ <div class="card"><div class="k">Delinquent loans</div><div class="v" id="delinquent">—</div></div>
+</section>
+<section class="panel">
+ <div class="panelhead"><h2>Loan register</h2><button onclick="loadDashboard()">Refresh data ↻</button></div>
+ <div class="tablewrap"><table><thead><tr><th>Borrower</th><th>Product</th><th>Principal</th><th>Rate</th><th>Maturity</th><th>Status</th></tr></thead><tbody id="rows"><tr><td colspan="6">Loading portfolio…</td></tr></tbody></table></div>
+ <div id="message"></div>
+</section>
+<div class="footer">Sample application only · Synthetic borrower data · Not for production use</div>
+</main>
+<script>
+const money = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
+async function loadDashboard(){
+ const message=document.getElementById('message');
+ try{
+  const [sRes,lRes]=await Promise.all([fetch('/api/dashboard/summary'),fetch('/api/loans')]);
+  if(!sRes.ok||!lRes.ok) throw new Error('API returned an error');
+  const s=await sRes.json(), loans=await lRes.json();
+  document.getElementById('total').textContent=money(s.totalPrincipal);
+  document.getElementById('count').textContent=s.loanCount;
+  document.getElementById('active').textContent=s.activeLoans;
+  document.getElementById('delinquent').textContent=s.delinquentLoans;
+  document.getElementById('rows').innerHTML=loans.map(l=>`<tr>
+   <td>${escapeHtml(l.borrower)}</td><td>${escapeHtml(l.product)}</td>
+   <td class="amount">${money(l.principal)}</td><td>${Number(l.interestRate).toFixed(2)}%</td>
+   <td>${l.maturityDate}</td><td><span class="pill ${l.status}">${l.status.replace('_',' ')}</span></td>
+  </tr>`).join('');
+  message.textContent='';
+ }catch(e){message.textContent='Could not load data from the backend. Check that the application is running and refresh.';}
+}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+loadDashboard();
+</script>
+</body></html>

@@ -1,0 +1,6 @@
+com\example\portfolio\repository\LoanRepository.class
+com\example\portfolio\api\LoanController.class
+com\example\portfolio\api\LoanController$CreateLoanRequest.class
+com\example\portfolio\model\Loan.class
+com\example\portfolio\config\SampleData.class
+com\example\portfolio\LoanPortfolioApplication.class
